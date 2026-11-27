@@ -5897,4 +5897,21 @@ export default {
   "Preview on": "Vista previa en",
   // 1.4.5 UX round, P2: timed holds in the finish summary (next hold is shorter)
   "shorter": "un poco más corto",
+  // Físico: muscle evolution
+  "Muscle evolution": "Evolución por músculo",
+  "Every muscle and its exercises, month by month": "Cada músculo y sus ejercicios, mes a mes",
+  "Work sets per month. Tap a muscle to see its exercises.": "Series efectivas por mes. Toca un músculo para ver sus ejercicios.",
+  "Share my evolution": "Compartir mi evolución",
+  "My evolution": "Mi evolución",
+  "Last {0} months": "Últimos {0} meses",
+  "Best lifts (est. 1RM)": "Mejores marcas (1RM est.)",
+  "3 months": "3 meses",
+  "6 months": "6 meses",
+  "12 months": "12 meses",
+  "No workouts in this range yet. Import your history from Hevy in Settings, or log a workout.": "Todavía no hay entrenos en este periodo. Importa tu historial de Hevy en Ajustes o registra un entreno.",
+  "Muscle": "Músculo",
+  "Trend": "Tendencia",
+  "Best est. 1RM": "Mejor 1RM est.",
+  "Trained only as a helper muscle in this range.": "En este periodo solo ha trabajado como músculo secundario.",
+  "Open a muscle: the numbers are your best estimated 1RM each month, in {0}. Your record is highlighted.": "Al abrir un músculo, los números son tu mejor 1RM estimado de cada mes, en {0}. Tu récord aparece resaltado.",
 }

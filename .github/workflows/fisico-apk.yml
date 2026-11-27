@@ -1,0 +1,65 @@
+# Físico: builds the Android app on every push to main and publishes it as the "Físico (última
+# versión)" release, so the APK can be downloaded straight from the phone. Debug build, signed
+# with the fixed key in frontend/android/app (fisico-debug.keystore), so each new APK installs over
+# the last one and keeps the data. Package ch.duartesantos.opengym.test: it sits next to the
+# official openGym app instead of replacing it. Recipe from the upstream android job (test.yml).
+# The upstream workflows are parked in .github/upstream-workflows and do not run here.
+name: Físico APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fisico-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: frontend
+      - name: Unit test of the muscle evolution
+        run: npx vitest run src/lib/muscle-evolution.test.js
+        working-directory: frontend
+      - name: Phone bundle + cap sync
+        run: npm run build:mobile
+        working-directory: frontend
+      - name: Build the APK
+        run: ./gradlew --no-daemon assembleSideloadDebug
+        working-directory: frontend/android
+      - name: Name it
+        run: |
+          f=$(ls frontend/android/app/build/outputs/apk/sideload/debug/*.apk | head -1)
+          cp "$f" Fisico.apk
+          ls -la Fisico.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fisico-apk
+          path: Fisico.apk
+          retention-days: 14
+      - name: Publish as the latest Físico release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete fisico-latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create fisico-latest Fisico.apk --prerelease \
+            --title "Físico (última versión)" \
+            --notes "Compilado el $(date -u '+%d/%m/%Y %H:%M') UTC desde ${GITHUB_SHA::7}. Descarga Fisico.apk e instálalo."

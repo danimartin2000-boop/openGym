@@ -19,6 +19,16 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Físico: one fixed debug key in the repository, so every APK GitHub builds installs over the
+    // last one and keeps the data (a fresh CI machine would otherwise sign with a new key each time).
+    signingConfigs {
+        fisico {
+            storeFile file('fisico-debug.keystore')
+            storePassword 'fisico-debug'
+            keyAlias 'fisico'
+            keyPassword 'fisico-debug'
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
@@ -36,6 +46,7 @@ android {
             // can live on one device. The name/icon label is overridden by the debug resource
             // overlay in src/debug/res. The release build (the "real" app) is untouched.
             applicationIdSuffix ".test"
+            signingConfig signingConfigs.fisico
         }
     }
     // Where the app is installed from. "sideload" is the APK on GitHub and opengym.ch: it checks

@@ -912,6 +912,7 @@ export default function Stats() {
   return <>
     <div className="hdr"><SeasonDeco spot="stats-hdr" /><div><h1>{t('Stats')}</h1><div className="sub">{t('Progress & history')}</div></div>
       <div className="row" style={{ gap: 8 }}>
+        <button className="iconbtn" onClick={() => nav('/evolution')} aria-label={t('Muscle evolution')} title={t('Muscle evolution')}><Icon name="chartLine" /></button>
         <button className="iconbtn" onClick={reportSheet} aria-label={t('Performance report')} title={t('Performance report')}><Icon name="note" /></button>
         <button className="iconbtn" data-tour="stats-history" onClick={() => nav('/history')} aria-label={t('History')}><Icon name="history" /></button>
       </div></div>
@@ -938,6 +939,9 @@ export default function Stats() {
       </div>}
     </div>
 
+    {workouts.length > 0 && <button className="card evo-entry" onClick={() => nav('/evolution')} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', textAlign: 'start', cursor: 'pointer' }}>
+      <Icon name="chartLine" /><div style={{ flex: 1 }}><div style={{ fontWeight: 700 }}>{t('Muscle evolution')}</div><div className="small muted">{t('Every muscle and its exercises, month by month')}</div></div><Icon name="chevronRight" />
+    </button>}
     {workouts.length > 0 && motivationOn && <StreakCard info={streak} onHelp={() => calendarSheet(undefined, { help: true })} />}
     {/* The month's challenges and the trophy shelf (lib/challenges.js), folded to one line. */}
     {workouts.length > 0 && motivationOn && <ChallengesStatsCard S={S} />}
