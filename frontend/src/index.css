@@ -4661,3 +4661,42 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 
 /* Add set / Warm-up / Remove: 44px tall, the leading glyph on the card's content edge; wrapped siblings share the same edge */
 .wk-add{min-height:44px;margin-inline-start:-14px}
+
+/* ===================== Físico: Hevy-style Workout, Profile and Coach tabs ===================== */
+.fis-h2{font-size:var(--fs-title3);font-weight:700;margin:22px 4px 10px}
+.fis-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.fis-grid2 .btn{background:var(--surface);justify-content:center}
+.fis-live{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--acc);cursor:pointer;margin-top:4px}
+.fis-live-dot{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 25%,transparent)}
+.fis-folder{margin-top:16px}
+.fis-folder-h{display:flex;align-items:center;gap:8px;width:100%;padding:8px 4px;font-weight:700;color:var(--label);background:none;border:0;font-size:var(--fs-subhead)}
+.fis-folder-h.static{color:var(--label-2)}
+.fis-routine{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.fis-routine-title{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;color:var(--label);font-size:var(--fs-title3);font-weight:700;text-align:start}
+.fis-routine-ex{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fis-me{display:flex;align-items:center;gap:16px;margin:4px 4px 18px}
+.fis-avatar{width:72px;height:72px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:26px;font-weight:800;background:var(--acc);color:var(--on-acc)}
+.fis-me-name{font-size:var(--fs-title3);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fis-me-stats{display:flex;gap:18px;margin-top:6px}
+.fis-me-stats div{display:flex;flex-direction:column}
+.fis-me-stats b{font-size:var(--fs-title3)}
+.fis-me-stats span{font-size:var(--fs-caption);color:var(--label-2)}
+.fis-weeks{margin-bottom:10px}
+.fis-bars{display:flex;align-items:flex-end;gap:5px;height:110px;margin:12px 0 6px}
+.fis-bar-col{flex:1;height:100%;display:flex;align-items:flex-end}
+.fis-bar{width:100%;border-radius:5px 5px 2px 2px;background:var(--surface-3)}
+.fis-bar.on{background:var(--acc)}
+.fis-links{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fis-link{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;text-align:start;margin:0}
+.fis-link .icn{color:var(--acc-ink)}
+.fis-feed{position:relative;margin-top:12px;padding:0}
+.fis-feed-main{display:block;width:100%;padding:16px;background:none;border:0;color:inherit;text-align:start;cursor:pointer}
+.fis-feed-title{font-size:var(--fs-title3);font-weight:800;margin:2px 0 10px;padding-inline-end:36px}
+.fis-feed-stats{display:flex;gap:22px;margin-bottom:12px;font-weight:700}
+.fis-feed-ex{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--sep);padding-top:10px}
+.fis-feed-share{position:absolute;top:8px;inset-inline-end:8px}
+.fis-gold{color:var(--gold-ink)}
+.fis-coach-row{display:flex;align-items:center;gap:14px;width:100%;cursor:pointer;margin-top:10px}
+.fis-coach-row.static{cursor:default}
+.fis-coach-ic{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;background:var(--acc-soft);color:var(--acc-ink)}
+.fis-coach-ic.dim{background:var(--surface-3);color:var(--label-2)}

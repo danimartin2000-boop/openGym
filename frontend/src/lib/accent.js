@@ -25,7 +25,7 @@ import { ACCENTS, ACCENT_INK } from './format.js'
 //   iOS green it always had and nothing changes under anyone on an update (accent.migration.test.js).
 //   An older app reading 'brand' does not know it and draws its own default, this same green.
 export const NEW_ACCENT = 'sky' // Físico: Hevy-like blue for a new profile
-export const DEFAULT_ACCENT = 'lime'
+export const DEFAULT_ACCENT = 'sky' // Físico: blue everywhere a profile has not picked a colour
 export const CUSTOM = 'custom'
 
 const HEX = /^#[0-9a-f]{6}$/i

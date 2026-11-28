@@ -1,9 +1,5 @@
-import { useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
-import { effectiveRoutineIds, effectiveRoutines } from '../lib/history.js'
-import { todayISO } from '../lib/format.js'
-import { dayApart, nextSessionIds } from '../lib/day-sessions.js'
 import { t } from '../lib/i18n.js'
 import Icon from './Icon.jsx'
 import Elapsed from './Elapsed.jsx'
@@ -25,9 +21,9 @@ function Tab({ active, icon, label, onClick, dot, tour }) {
 // How long a press on Start is held before it opens the picker instead (#930).
 export const START_HOLD_MS = 450
 
-export default function TabBar({ onStart, onPick }) {
+// onStart and onPick are kept for the callers and tests; the Workout tab now opens its own screen.
+export default function TabBar() {
   const nav = useNavigate()
-  const hold = useRef(null)
   const loc = useLocation()
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
@@ -37,10 +33,15 @@ export default function TabBar({ onStart, onPick }) {
   const trouble = useConnectionTrouble()
   if (!user && !isGuest) return null
   const cur = loc.pathname.split('/')[1] || 'home'
-  // A screen without a tab of its own lights the tab it is opened from (Muscles from both).
-  const PARENT = { history: 'stats', 'structural-balance': 'stats', tools: 'stats', 'progress-photos': 'stats', measurements: 'stats', settings: 'home', checkin: 'home', muscles: 'library', trainer: 'home' }
-  const parent = cur === 'muscles' && loc.state?.from === '/stats' ? 'stats' : PARENT[cur]
-  const on = k => cur === k || parent === k
+  // Físico: five tabs, Hevy's order of ideas. A screen without a tab of its own lights the tab it
+  // is opened from: the plan, the library and the live workout belong to Workout, the history to
+  // Profile, the trainer and the AI coach to Coach.
+  const PARENT = {
+    plan: 'training', library: 'training', workout: 'training', muscles: 'stats', evolution: 'stats',
+    'structural-balance': 'stats', tools: 'stats', 'progress-photos': 'stats', measurements: 'profile',
+    history: 'profile', settings: 'profile', checkin: 'home', trainer: 'team', coach: 'team',
+  }
+  const on = k => cur === k || PARENT[cur] === k
 
   // Root tabs are peers, not another level to unwind with Android Back. The tab you are already
   // on takes you to the top of its page instead (lib/scroll-top.js).
@@ -48,58 +49,21 @@ export default function TabBar({ onStart, onPick }) {
     if (loc.pathname !== path || loc.search) nav(path, { replace: true })
     else retapTab(path)
   }
-
   const running = !!S.active && cur !== 'workout' && !S.active.editingWorkoutId && !S.active.backfill && S.active.start > 0
-  const startWorkout = () => {
-    // The press was held: the picker is open already, and this click is its release.
-    if (hold.current === 'fired') { hold.current = null; return }
-    if (!S.active) {
-      // Settings → Workout → Start button (#930): every tap asks which workout.
-      if (S.startPick === 'ask' && onPick) { onPick(); return }
-      // A day trained separately (#908) starts its next session not done yet.
-      if (dayApart(S, todayISO())) {
-        const ids = nextSessionIds(S, todayISO())
-        if (ids) { onStart(ids); return }
-      // A weekday can hold several routines; start the combined session if any of them has
-      // exercises, otherwise fall through to the picker.
-      } else if (effectiveRoutines(S, todayISO()).some(r => r.ex.length)) { onStart(effectiveRoutineIds(S, todayISO())); return }
-    }
-    nav('/workout')
-  }
-  // A long press on Start opens the picker (#930): today's plan on top, everything else below.
-  // A tap still does what Start always did. Only with no workout running.
-  const holdStart = () => {
-    if (S.active || !onPick) return
-    clearTimeout(hold.current)
-    hold.current = setTimeout(() => {
-      hold.current = 'fired'
-      try { navigator.vibrate?.(10) } catch { /* no vibration here */ }
-      onPick()
-    }, START_HOLD_MS)
-  }
-  const holdEnd = () => { if (hold.current !== 'fired') { clearTimeout(hold.current); hold.current = null } }
+  const training = () => (S.active && cur !== 'workout' ? nav('/workout') : switchTab('/training'))
 
   return (
     <nav id="tabbar">
       <Tab active={on('home')} icon="house" label={t('Home')} dot={trouble} onClick={() => switchTab('/home')} tour="tab-home" />
-      <Tab active={on('plan')} icon="calendar" label={t('Plan')} onClick={() => switchTab('/plan')} tour="tab-plan" />
-      {/* On the workout screen itself there is nothing to resume, so the button reads as the
-          tab it is and stays lit (#29); anywhere else it brings you back to the exercise you
-          were on — the marker is kept in S.active.cur and never moves on its own (#21). The
-          glyph is always play: start and resume are one concept, and an exercise is a dumbbell.
-          A live session you stepped away from shows its running time instead of a word, the
-          button still named Resume; a past workout being edited or logged after the fact has no
-          clock to run. */}
-      <button data-tour="start" className={'start' + (S.active ? ' rec' : '') + (S.active && cur === 'workout' ? ' on' : '')} onClick={startWorkout}
-        onPointerDown={holdStart} onPointerUp={holdEnd} onPointerLeave={holdEnd} onPointerCancel={holdEnd}
-        onContextMenu={e => { if (!S.active && onPick) e.preventDefault() }}
+      <Tab active={on('stats')} icon="chart" label={t('Progress')} onClick={() => switchTab('/stats')} tour="tab-stats" />
+      <button data-tour="start" className={'start' + (S.active ? ' rec' : '') + (on('training') ? ' on' : '')} onClick={training}
         aria-label={running ? t('Resume') : undefined}>
-        <span className="cir"><Icon name="play" /></span>
+        <span className="cir"><Icon name={S.active ? 'play' : 'dumbbell'} /></span>
         {running ? <span className="tab-time"><Elapsed start={S.active.start} pausedAt={S.active.pausedAt} /></span>
-          : <span>{S.active ? (cur === 'workout' ? t('Workout') : S.active.editingWorkoutId ? t('Edit workout') : t('Resume')) : t('Start')}</span>}
+          : <span>{t('Workout')}</span>}
       </button>
-      <Tab active={on('stats')} icon="chart" label={t('Stats')} onClick={() => switchTab('/stats')} tour="tab-stats" />
-      <Tab active={on('library')} icon="dumbbell" label={t('Exercises')} onClick={() => switchTab('/library')} tour="tab-library" />
+      <Tab active={on('profile')} icon="personCircle" label={t('Profile')} onClick={() => switchTab('/profile')} tour="tab-profile" />
+      <Tab active={on('team')} icon="chat" label={t('Coach')} onClick={() => switchTab('/team')} tour="tab-team" />
     </nav>
   )
 }
